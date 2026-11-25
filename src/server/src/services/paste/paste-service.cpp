@@ -26,6 +26,7 @@ bool PasteService::pasteContent(const Clipboard::Content &content, const Clipboa
   // Cancel any in-flight paste
   m_focusPollTimer.stop();
   m_hasPendingPaste = true;
+  m_pastesAsText = m_clipboard.pastesAsText(content);
 
   if (m_wm.provider()->supportsFocusHandoffDetection()) {
     m_focusPollCount = 0;
@@ -73,5 +74,5 @@ void PasteService::executePaste() {
     qInfo() << "Pasting to unknown window";
   }
 
-  m_platform->pasteToApp(window.get(), app.get());
+  m_platform->pasteToApp(window.get(), app.get(), m_pastesAsText);
 }

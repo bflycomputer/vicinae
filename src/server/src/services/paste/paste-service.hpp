@@ -27,6 +27,7 @@ private:
   std::unique_ptr<AbstractPasteService> m_platform;
 
   bool m_hasPendingPaste = false;
+  bool m_pastesAsText = true;
   QTimer m_focusPollTimer;
   int m_focusPollCount = 0;
 };
