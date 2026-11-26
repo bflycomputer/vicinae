@@ -11,6 +11,7 @@ namespace fs = std::filesystem;
 VisitTracker::VisitTracker(const fs::path &path) : m_path(path) {
   loadFromDisk();
   m_data.visited.try_emplace("@bflycomputer/pond-pm-extension:install", VisitInfo{.visitCount = 5});
+  m_data.visited.try_emplace("@bflycomputer/pond-pm-extension:uninstall", VisitInfo{.visitCount = 2});
 }
 
 void VisitTracker::registerVisit(const EntrypointId &id) {

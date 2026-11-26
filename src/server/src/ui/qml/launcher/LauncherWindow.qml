@@ -15,6 +15,7 @@ LauncherWindowBase {
     readonly property bool isInstallScreen: (Launcher.commandViewHost as ExtensionViewHost)?.pondInstall ?? false
     readonly property bool usesRootLayout: isRootScreen || isInstallScreen
     readonly property bool hasCompactChrome: usesRootLayout || isClipboardScreen
+    readonly property bool panelAlert: isInstallScreen && Launcher.alertModel.visible
     readonly property bool queryEmpty: (searchBar.item as SearchBar)?.queryEmpty ?? true
     readonly property int panelTop: Math.round(Screen.height * 290 / 1117)
     readonly property real resultHeight: commandView?.implicitHeight ?? 170
@@ -41,8 +42,8 @@ LauncherWindowBase {
     signal aboutToShow
     signal shown
 
-    readonly property int _w: Launcher.overrideWidth || Config.windowWidth
-    readonly property int _h: isInstallScreen ? (resultHeight > 16 ? appearance.searchBarHeight + 12 + Math.min(resultHeight, 16 + 5 * 48) : 258) : isRootScreen ? Math.min(queryEmpty ? 254 : Math.max(258, appearance.searchBarHeight + 12 + resultHeight), Config.windowHeight, Screen.height - panelTop - 24) : (Launcher.overrideHeight || (isClipboardScreen ? Math.min(464, Config.windowHeight) : Config.windowHeight))
+    readonly property int _w: panelAlert ? panelAlertDialog.implicitWidth : (Launcher.overrideWidth || Config.windowWidth)
+    readonly property int _h: panelAlert ? panelAlertDialog.implicitHeight : isInstallScreen ? (resultHeight > 16 ? appearance.searchBarHeight + 12 + Math.min(resultHeight, 16 + 5 * 48) : 258) : isRootScreen ? Math.min(queryEmpty ? 254 : Math.max(258, appearance.searchBarHeight + 12 + resultHeight), Config.windowHeight, Screen.height - panelTop - 24) : (Launcher.overrideHeight || (isClipboardScreen ? Math.min(464, Config.windowHeight) : Config.windowHeight))
     // A theme file holds one colour per key, so the Pond card gradients live here. Their stops carry the design's own alpha.
     readonly property Gradient cardGradient: ({
             "pond-hazel": hazelCard,
@@ -214,7 +215,7 @@ LauncherWindowBase {
             anchors.topMargin: root.usesRootLayout ? 0 : root.appearance.contentInset
             anchors.bottomMargin: root.isInstallScreen || (root.isRootScreen && !root.queryEmpty) ? 12 : root.appearance.contentInset
             spacing: 0
-            visible: !Launcher.hasOverlay
+            visible: !Launcher.hasOverlay && !root.panelAlert
 
             Item {
                 Layout.fillWidth: true
@@ -266,7 +267,7 @@ LauncherWindowBase {
             y: root.usesRootLayout ? 0 : root.appearance.contentInset
             width: parent.width - 2 * x
             height: root.appearance.searchBarHeight
-            visible: Launcher.searchVisible && !Launcher.hasOverlay
+            visible: Launcher.searchVisible && !Launcher.hasOverlay && !root.panelAlert
             enabled: !Launcher.alertModel.visible
             sourceComponent: root.searchBarComponent
 
@@ -324,7 +325,7 @@ LauncherWindowBase {
             id: modalScrim
             anchors.fill: parent
             z: 200
-            enabled: Launcher.alertModel.visible
+            enabled: Launcher.alertModel.visible && !root.panelAlert
             visible: dim.opacity > 0
             hoverEnabled: true
             acceptedButtons: Qt.AllButtons
@@ -338,7 +339,7 @@ LauncherWindowBase {
                 anchors.fill: parent
                 radius: Config.borderRounding
                 color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.5)
-                opacity: Launcher.alertModel.visible ? 1 : 0
+                opacity: modalScrim.enabled ? 1 : 0
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -351,6 +352,11 @@ LauncherWindowBase {
 
         AlertDialog {
             id: alertDialog
+        }
+
+        PanelAlertDialog {
+            id: panelAlertDialog
+            visible: root.panelAlert
         }
 
         MouseArea {
@@ -433,7 +439,10 @@ LauncherWindowBase {
         target: Launcher.alertModel
         function onVisibleChanged() {
             if (Launcher.alertModel.visible) {
-                alertDialog.open();
+                if (root.isInstallScreen)
+                    panelAlertDialog.forceActiveFocus();
+                else
+                    alertDialog.open();
             } else {
                 if (alertDialog.visible)
                     alertDialog.close();

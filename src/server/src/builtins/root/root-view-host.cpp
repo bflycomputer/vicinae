@@ -218,7 +218,8 @@ QVariantList RootViewHost::recentApps() const {
   auto suggestions = items | std::views::filter([](const auto &match) {
                        const auto id = match.item.get()->uniqueId();
                        return id.provider == "applications" ||
-                              id == EntrypointId{"@bflycomputer/pond-pm-extension", "install"};
+                              (id.provider == "@bflycomputer/pond-pm-extension" &&
+                               (id.entrypoint == "install" || id.entrypoint == "uninstall"));
                      });
   QVariantList result;
   for (const auto &match : suggestions | std::views::take(3)) {

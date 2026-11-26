@@ -1185,6 +1185,7 @@ set(VICINAE_QML_FILES
 	src/ui/qml/detail/DetailPanel.qml
 	src/ui/qml/detail/MetadataBar.qml
 	src/ui/qml/launcher/AlertDialog.qml
+	src/ui/qml/launcher/PanelAlertDialog.qml
 	src/ui/qml/form/FormView.qml
 	src/ui/qml/form/FormField.qml
 	src/ui/qml/form/FormInputBackground.qml

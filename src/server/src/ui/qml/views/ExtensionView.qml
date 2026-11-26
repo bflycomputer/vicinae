@@ -137,6 +137,7 @@ Item {
                     required property string iconSource
                     required property var itemAccessory
                     required property bool isDraggable
+                    readonly property string accessoryIcon: root.host.pondInstall ? (itemAccessory?.[0]?.icon ?? "") : ""
 
                     sourceComponent: isSection ? sectionComponent : itemComponent
 
@@ -158,7 +159,7 @@ Item {
                             itemIconSource: delegateLoader.iconSource
                             itemAlias: ""
                             itemIsActive: false
-                            itemAccessory: root.host.pondInstall && listView.currentIndex !== delegateLoader.index ? [] : delegateLoader.itemAccessory
+                            itemAccessory: delegateLoader.accessoryIcon !== "" || (root.host.pondInstall && !selected) ? [] : delegateLoader.itemAccessory
                             selected: listView.currentIndex === delegateLoader.index
                             draggable: delegateLoader.isDraggable
                             onClicked: listView.currentIndex = delegateLoader.index
@@ -166,6 +167,16 @@ Item {
                             onDragRequested: function (source) {
                                 listView.currentIndex = delegateLoader.index;
                                 listView.extModel?.startDrag(delegateLoader.index, source);
+                            }
+
+                            ViciImage {
+                                visible: delegateLoader.accessoryIcon !== "" && listView.currentIndex === delegateLoader.index
+                                source: delegateLoader.accessoryIcon
+                                width: 20
+                                height: 20
+                                anchors.right: parent.right
+                                anchors.rightMargin: 16
+                                anchors.verticalCenter: parent.verticalCenter
                             }
                         }
                     }
