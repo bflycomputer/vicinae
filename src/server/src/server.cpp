@@ -78,7 +78,7 @@
 #include "services/global-shortcuts/global-shortcut-backend-factory.hpp"
 #ifdef Q_OS_LINUX
 #include "services/input-server/linux-input-server.hpp"
-#include "services/snippet/linux-snippet-server.hpp"
+#include "services/snippet/null-snippet-server.hpp"
 #elif defined(Q_OS_MACOS)
 #include "services/snippet/macos-snippet-server.hpp"
 #elif defined(Q_OS_WIN)
@@ -281,7 +281,7 @@ int startServer(const ServerLaunchOptions &launchOpts) {
     clipboardManager->setEncryptionKey(keys.clipboard);
 #ifdef Q_OS_LINUX
     auto inputServer = std::make_unique<LinuxInputServer>();
-    auto snippetServer = std::make_unique<LinuxSnippetServer>(*inputServer);
+    auto snippetServer = std::make_unique<NullSnippetServer>();
     auto platformPaste =
         std::unique_ptr<AbstractPasteService>(std::make_unique<LinuxPasteService>(*inputServer));
     auto selectionService =

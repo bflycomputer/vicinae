@@ -10,7 +10,6 @@
 #include "builtins/font/font-extension.hpp"
 #include "builtins/screenshots/screenshots-extension.hpp"
 #include "services/screenshots/screenshot-service.hpp"
-#include "builtins/snippet/snippet-extension.hpp"
 #include "builtins/theme/theme-extension.hpp"
 #include "builtins/developer/developer-extension.hpp"
 #include "builtins/raycast/raycast-compat-extension.hpp"
@@ -51,8 +50,6 @@ CommandDatabase::CommandDatabase(const ServiceRegistry &services) {
   registerRepository<FontExtension>();
   if (services.screenshots()->isAvailable()) registerRepository<ScreenshotsExtension>();
   registerRepository<DeveloperExtension>();
-
-  registerRepository<SnippetExtension>();
 
 #ifdef QT_DEBUG
   registerRepository<InternalExtension>();
